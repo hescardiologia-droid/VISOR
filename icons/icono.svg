@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#2a2f5b"/>
+  <!-- ojo -->
+  <path d="M48 256 Q256 40 464 256 Q256 472 48 256 Z" fill="#ffffff"/>
+  <!-- corazón (iris) -->
+  <path transform="translate(256 262) scale(1.02) translate(-256 -253)" d="M256 338 C224 316 168 278 168 222 C168 190 192 166 222 166 C238 166 250 175 256 188 C262 175 274 166 290 166 C320 166 344 190 344 222 C344 278 288 316 256 338 Z" fill="#24a0aa"/>
+  <!-- trazo de electrocardiograma -->
+  <path d="M150 262 H214 L232 226 L252 300 L272 236 L284 262 H362" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
