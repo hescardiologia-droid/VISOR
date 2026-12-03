@@ -765,10 +765,38 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* sin modo sin conexión */ }); });
   }
 
-  S.token = leerToken();
-  if (S.token) {
-    iniciar().catch(function (e) { if (e.code === 'SESION') return; if (e.code === 'RED') pintarAcceso(e.message); else cerrarSesion(e.message); });
+  /* ---- Entrada directa desde SIC (inicio de sesión único) ----
+     SIC abre esta app con #pase=…: el pase se borra de la dirección al instante y se canjea por una sesión normal.
+     La plataforma decide con su propia hoja si la persona está activa y qué rol tiene. */
+  const paseSIC = (function () {
+    const m = /^#pase=([A-Za-z0-9_\-.]+)/.exec(location.hash);
+    if (!m) return '';
+    try { history.replaceState(null, '', location.pathname + location.search + '#/'); } catch (e) { /* navegador antiguo */ }
+    return m[1];
+  })();
+  if (paseSIC) {
+    $app.textContent = '';
+    $app.appendChild(h('p', { class: 'cargando-inicial' }, 'Entrando desde SIC…'));
+    guardarToken('');
+    api('sso.canjear', { pase: paseSIC }).then(function (r) {
+      S.token = r.token;
+      S.usuario = r.usuario;
+      guardarToken(r.token);
+      return Promise.resolve(iniciar()).catch(function (e) {
+        if (e.code === 'SESION') return;
+        if (e.code === 'RED') pintarAcceso(e.message); else cerrarSesion(e.message);
+      });
+    }, function (e) {
+      S.token = '';
+      S.usuario = null;
+      pintarAcceso('No se pudo entrar directamente desde SIC: ' + e.message + ' Ingrese con su usuario y contraseña de esta plataforma.');
+    });
   } else {
-    pintarAcceso();
+    S.token = leerToken();
+    if (S.token) {
+      iniciar().catch(function (e) { if (e.code === 'SESION') return; if (e.code === 'RED') pintarAcceso(e.message); else cerrarSesion(e.message); });
+    } else {
+      pintarAcceso();
+    }
   }
 })();
